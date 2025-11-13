@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FreshMicro | Stylish Microblog</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+  :root {
+    --color-bg: #fafafa;
+    --color-primary: #4f46e5; /* Indigo */
+    --color-accent: #ec4899; /* Pink */
+    --color-text: #333;
+    --color-card-bg: #fff;
+    --color-shadow: rgba(0,0,0,0.1);
+    --color-avatar-neo: #6366f1;
+    --color-avatar-luna: #60a5fa;
+    --color-avatar-kai: #34d399;
+    --color-avatar-zara: #f87171;
+  }
+
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--color-primary);
+    color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 2rem;
+    box-shadow: 0 3px 8px var(--color-shadow);
+    letter-spacing: 1.2px;
+  }
+
+  main {
+    flex: 1;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .post-form {
+    background: var(--color-card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px var(--color-shadow);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 120px 1fr 120px;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .post-form select,
+  .post-form textarea {
+    font-size: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    resize: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .post-form select:focus,
+  .post-form textarea:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+
+  .post-form textarea {
+    height: 80px;
+    grid-column: 2 / 3;
+  }
+
+  .post-form button {
+    background: var(--color-accent);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.2rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .post-form button:hover {
+    background: #db2777;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    background: var(--color-card-bg);
+    border-radius: 16px;
+    box-shadow: 0 4px 15px var(--color-shadow);
+    padding: 1.5rem 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(15px);
+    animation: fadeInUp 0.4s forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .avatar {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-weight: 700;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .avatar.Neo { background: var(--color-avatar-neo); }
+  .avatar.Luna { background: var(--color-avatar-luna); }
+  .avatar.Kai { background: var(--color-avatar-kai); }
+  .avatar.Zara { background: var(--color-avatar-zara); }
+
+  .post-content {
+    flex: 1;
+  }
+
+  .post-content .username {
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .post-content p {
+    font-size: 1rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 600px) {
+    .post-form {
+      grid-template-columns: 1fr;
+    }
+    .post-form textarea {
+      grid-column: 1 / -1;
+      height: 100px;
+    }
+    .post-form button {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>🌿 FreshMicro - Stylish Microblog</header>
+
+<main>
+  <form class="post-form" onsubmit="event.preventDefault(); createPost();">
+    <select id="userSelect" aria-label="Select user">
+      <option value="Neo">🌟 Neo</option>
+      <option value="Luna">🌙 Luna</option>
+      <option value="Kai">🍃 Kai</option>
+      <option value="Zara">🌺 Zara</option>
+    </select>
+    <textarea id="postText" placeholder="What's on your mind?" maxlength="280" required></textarea>
+    <button type="submit">Post</button>
+  </form>
+
+  <section class="timeline" id="timeline"></section>
+</main>
+
+<script>
+  const timeline = document.getElementById('timeline');
+  const posts = [];
+
+  function createPost() {
+    const userSelect = document.getElementById('userSelect');
+    const postText = document.getElementById('postText');
+    const user = userSelect.value;
+    const content = postText.value.trim();
+
+    if (!content) {
+      alert('Please enter some text!');
+      return;
+    }
+
+    const newPost = { user, content };
+    posts.unshift(newPost);
+    renderPosts();
+    postText.value = '';
+  }
+
+  function renderPosts() {
+    timeline.innerHTML = '';
+    posts.forEach((post, idx) => {
+      const postCard = document.createElement('article');
+      postCard.className = 'post-card';
+      postCard.style.animationDelay = `${idx * 0.1}s`;
+
+      // Avatar initials from user name
+      const avatar = document.createElement('div');
+      avatar.className = `avatar ${post.user}`;
+      avatar.textContent = post.user.charAt(0);
+
+      // Post content
+      const content = document.createElement('div');
+      content.className = 'post-content';
+
+      const username = document.createElement('div');
+      username.className = 'username';
+      username.textContent = `@${post.user}`;
+
+      const text = document.createElement('p');
+      text.textContent = post.content;
+
+      content.appendChild(username);
+      content.appendChild(text);
+
+      postCard.appendChild(avatar);
+      postCard.appendChild(content);
+
+      timeline.appendChild(postCard);
+    });
+  }
+</script>
+
+</body>
+</html>
+
